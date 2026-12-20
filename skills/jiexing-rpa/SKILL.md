@@ -19,7 +19,7 @@ Use this skill to drive **界行 (Jiexing RPA)** reliably through its local MCP 
 ## 2. Workflow Authoring Rules (Must Follow)
 
 1. **Always start from a reproducible entry**: Never assume a target browser tab or desktop app is already open. Begin workflows with `desktop.app.launch` (for apps/browsers) and/or `action.open` (for URLs) so the flow succeeds on any clean machine.
-2. **Inspect node schemas before writing JSON**: Call `list_node_types` and `describe_node(nodeType)` before authoring unfamiliar nodes so every required field and enum matches `flow-schema.json`.
+2. **Inspect node schemas & follow `FlowDocument` node contract**: Call `list_node_types` and `describe_node(type)` before authoring unfamiliar nodes. Each node uses `id`, `type`, `name`, `enabled`, `position` (0-based integer order), `onError` (`"stop"` etc.), and `config`; workflows have **no `edges` array** (execution order is determined by `position`).
 3. **Never hardcode transient browser/tab IDs**: Use `web:browser` for Web targets and `windows:app` (with `desktop.app.launch` `processRef`) for Windows targets.
 4. **Choose the right interaction layer (`config.interactionMode`)**:
    - `auto` (default): Software-first (UIA / DOM / CDP / `PostMessage`), automatic fallback to hardware only when needed.
@@ -42,7 +42,7 @@ Jiexing supports two isolated PiP modes via `options: { runInPip: true, pipMode 
 
 When a user asks to add a new capability (SaaS API, encryption, TOTP, data transform, etc.):
 1. Create a folder under `%LOCALAPPDATA%\Jiexing\AutoRPA\plugins\<plugin-id>\` containing `plugin.json` and `run.py`.
-2. **Hot-reload**: Plugins installed via the Extension Center (`plugin.installFromGitHub`) hot-reload immediately with zero restart; local plugins written directly to `%LOCALAPPDATA%\Jiexing\AutoRPA\plugins\` are picked up automatically after triggering reload or opening a new run.
+2. **Hot-reload vs. manual drop**: Plugins installed or uninstalled via the Extension Center (`plugin.installFromGitHub` / `plugin.uninstall`) hot-reload immediately with zero restart; plugins manually copied directly into `%LOCALAPPDATA%\Jiexing\AutoRPA\plugins\` take effect after restarting Jiexing Desktop.
 3. **Encoding & Secrets**: Jiexing injects `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=1` automatically, and automatically decrypts DPAPI `secretRefs` into the `connection` object whenever `config.connectionId` is provided.
 4. To contribute upstream, open a PR to `fy-xiaofeng/jiexing-plugins` adding `plugins/<plugin-id>/` and an entry in `registry.json`.
 

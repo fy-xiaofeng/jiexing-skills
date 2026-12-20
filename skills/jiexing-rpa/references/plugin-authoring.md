@@ -4,7 +4,7 @@ Community plugins extend Jiexing with zero C# compilation. Each plugin is a self
 
 ## 1. Directory Layout
 
-Local user install path (auto-discovered & hot-reloaded):
+Local user install path (auto-discovered on startup; Extension Center installs/uninstalls hot-reload immediately without restart, while manual folder copies require restarting Jiexing Desktop):
 ```text
 %LOCALAPPDATA%\Jiexing\AutoRPA\plugins\<plugin-id>\
   ├── plugin.json

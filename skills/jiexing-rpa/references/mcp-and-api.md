@@ -23,18 +23,19 @@ Auth Header: `Authorization: Bearer <token>` (token stored in `%LOCALAPPDATA%\Ji
 
 ## Local REST API (`/api/v1`)
 
-| Method & Path | Description |
+| Method & Path | Description & Response Shape |
 | :--- | :--- |
-| `GET /api/v1/health` | Health check and runtime version |
-| `GET /api/v1/flows` | List saved flows |
-| `POST /api/v1/flows/save` | Validate and save a flow |
-| `POST /api/v1/flows/dry-run` | Validate a flow without executing |
-| `POST /api/v1/runs` | Start a run (`Idempotency-Key` header supported; accepts `options.runInPip` and `options.pipMode`) |
-| `GET /api/v1/runs/{runId}` | Get run summary and step list |
-| `POST /api/v1/runs/{runId}/cancel` | Stop an active run (idempotent) |
-| `GET /api/v1/runs/{runId}/events?limit=100&cursor=...` | Paginated event stream (`limit` is clamped to `1..100` with `appliedLimit` & `maxLimit` echoed) |
-| `GET /api/v1/runs/{runId}/outputs` | Aggregated `outputs` map keyed by `nodeId` |
-| `GET /api/v1/runs/{runId}/variables` | Live variables (while running) or aggregated variable snapshot (after completion) |
-| `GET /api/v1/runs/{runId}/steps/{nodeId}` | Single-step summary, latest `outputs`, and filtered `events` (`404 STEP_NOT_FOUND` if absent) |
+| `GET /api/v1/health` | Health check → `{ ok, status, apiVersion, runtimeVersion }` |
+| `GET /api/v1/flows` | List saved flows → `{ items: [...] }` |
+| `GET /api/v1/flows/{flowId}` | Get single flow → `{ flow, revision, savedAt }` |
+| `POST /api/v1/flows/save` | Validate and save a flow (returns `422 VALIDATION_FAILED` without writing if any error-level issue exists) |
+| `POST /api/v1/flows/dry-run` | Validate a flow without executing (auto-fills omitted `revision`/`createdAt`/`updatedAt`) |
+| `POST /api/v1/runs` | Start a run (`mode`: `"run"` or `"test"`; `Idempotency-Key` supported; `options.runInPip` & `options.pipMode`: `"desktop"` \| `"session"`) → `202 { runId, status, flowId, revision, runInPip, pipMode }` |
+| `GET /api/v1/runs/{runId}` | Get run summary and step list → `{ run: { ... } }` |
+| `POST /api/v1/runs/{runId}/cancel` | Stop an active run (idempotent) → `{ runId, status }` |
+| `GET /api/v1/runs/{runId}/events?limit=100&cursor=...` | Paginated event stream → `{ runId, items, appliedLimit, maxLimit, clamped, nextCursor, hasMore }` |
+| `GET /api/v1/runs/{runId}/outputs` | Aggregated outputs → `{ runId, outputs, count }` |
+| `GET /api/v1/runs/{runId}/variables` | Live or aggregated variables → `{ runId, status, live, variables }` |
+| `GET /api/v1/runs/{runId}/steps/{nodeId}` | Single-step summary, outputs, and events (`404 STEP_NOT_FOUND` if absent) |
 
 Unknown `/api/v1/runs/{runId}/<unknown>` paths return `404 RUN_SUBRESOURCE_NOT_FOUND` (distinct from `RUN_NOT_FOUND`).
