@@ -25,13 +25,14 @@ Use this skill to drive **界行 (Jiexing RPA)** reliably through its local MCP 
    - `auto` (default): Software-first (UIA / DOM / CDP / `PostMessage`), automatic fallback to hardware only when needed.
    - `software`: Strict non-intrusive mode (never moves the user's physical mouse cursor).
    - `hardware`: Real OS cursor/keyboard input (for custom-drawn/Canvas/anti-automation UIs).
-5. **Visual OCR & Browser Power Nodes**:
-   - When a Windows app lacks UIA elements, call `desktop_ocr_snapshot` (PP-OCRv5) to locate text bounds on screen or inside occluded windows.
-   - For complex SPA / DOM pages, probe live with `eval_browser_js` / `browser_screenshot` / `list_browser_tabs` (zero run history) and use workflow nodes `web.evalJs`, `web.screenshot`, `web.switchTab`, `web.getCookies`, `web.waitDownload`.
+5. **Desktop Computer-Use, Visual OCR & Browser Power**:
+   - **Desktop Computer-Use (fast direct control, zero run history)**: Use `list_windows`, `focus_window`, `desktop_screenshot` (auto-scaled PNG), `desktop_ocr_snapshot` (local PP-OCRv5 text + coordinates), `desktop_mouse` (DPI-aware physical pixel click/double_click/right_click/move/drag/scroll), `desktop_keyboard` (Unicode text & hotkeys like `Ctrl+C`, `Alt+Tab`), and `clipboard_read` / `clipboard_write`.
+   - **Browser fast direct control & power nodes**: Probe & interact live with `page_snapshot`, `browser_open`, `browser_click`, `browser_type`, `browser_scroll`, `eval_browser_js`, `browser_screenshot`, `list_browser_tabs`, and non-blocking `start_network_listen / get_network_listen_data / stop_network_listen` (zero run history). In saved workflows, use `web.evalJs`, `web.screenshot`, `web.switchTab`, `web.getCookies`, `web.waitDownload`, and the non-blocking network listener trio (`web.startNetworkListen` → paginate/scroll → `web.getNetworkData` → `web.stopNetworkListen`).
    - For unstructured text or screenshot extraction, call `list_connections` to find an `ai.openai` connection and use `ai.chat` (`responseFormat: "json"` + optional multimodal `imageSource`).
    - For multi-account / multi-store browser automation, call `list_browser_profiles`, loop over built-in `variables.browserProfiles` with `control.forEach`, and use `action.switchBrowser(profileId: "{{variables.item.id}}", autoLaunch: true, autoClose: true)`.
 6. **Zero-pollution iteration (NEVER clutter the user's Flow List or Run History)**:
-   - **Explore & test with `run_ephemeral_flow(flow, wait: true)`**: Runs a draft flow in memory without saving to the user's Flow List or writing to Run History. **NEVER call `save_flow` for temporary `test_*`/`probe_*`/`tmp_*` experiments** (`save_flow` actively blocks temp names).
+   - **Single-step interactive exploration**: Use the fast direct tools above or `exec_action(type, config)` to run any single node directly without wrapping a full flow JSON (zero Flow List / zero Run History).
+   - **Multi-step draft testing**: Use `run_ephemeral_flow(flow, wait: true)` to run draft flows in memory without saving to Flow List or Run History. Use `save_flow(..., dryRun: true)` to validate schemas without saving. **NEVER call `save_flow` for temporary `test_*`/`probe_*`/`tmp_*` experiments** (`save_flow` actively blocks temp names).
    - **Save ONCE when ready**: Only call `save_flow` (read existing flow first via `get_flow` when editing to preserve `revision`) once the flow is verified and ready for the user.
    - For debugging an already-saved flow, use `run_node` (defaults to `recordRun: false`) or `run_flow(..., wait: true, recordRun: false)`.
    - Use MCP `prompts/list` & `prompts/get` (`multi-browser-loop`, `web-js-ai-extract`, `desktop-ocr-automation`) for golden workflow templates.
@@ -57,6 +58,6 @@ When a user asks to add a new capability (SaaS API, encryption, TOTP, data trans
 ## Detailed References
 
 - **Zero-guessing node cheatsheet** (every built-in node's exact `type`, `config` keys, outputs, and gotchas): read [references/node-cheatsheet.md](references/node-cheatsheet.md).
-- **MCP tools & Local REST API** (all 21 MCP tools, parameters, prompts, and REST endpoints): read [references/mcp-and-api.md](references/mcp-and-api.md).
+- **MCP tools & Local REST API** (all 36 MCP tools including Desktop Computer-Use, flat Browser quick tools, `exec_action`, non-blocking network capture, prompts, and REST endpoints): read [references/mcp-and-api.md](references/mcp-and-api.md).
 - **Browser automation & data extraction playbook** (compliance guardrails, 4-tier ladder, and composition heuristics): read [references/browser-and-scraping-playbook.md](references/browser-and-scraping-playbook.md).
 - **Plugin authoring** (`plugin.json` schema, `run.py` stdin/stdout template, and `registry.json` submission format): read [references/plugin-authoring.md](references/plugin-authoring.md).

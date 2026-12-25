@@ -28,7 +28,7 @@ Don't force every site into brittle DOM selectors. Inspect the page first, then 
 | Tier | Method | Best For | Jiexing Nodes |
 | --- | --- | --- | --- |
 | **T1 · Official Export** | Click the platform's own「导出 Excel/CSV」button | Admin portals, ERP, order/finance reports (most reliable & compliant) | `action.click` → `web.waitDownload` → `table.read` |
-| **T2 · Authorized API / Passive Response** | Call documented/owned APIs, or passively observe JSON already loaded by the browser | Open APIs, self-hosted backends, SPA tables whose responses load during normal browsing | `http.request` (authorized/public APIs) or `action.httpRequest` (passive tab response) |
+| **T2 · Authorized API / Passive Response** | Call documented/owned APIs, or passively observe JSON loaded across multiple pages during normal browsing | Open APIs, self-hosted backends, SPA tables whose responses load on pagination/scroll | `http.request` (authorized/public APIs) or non-blocking `web.startNetworkListen` → paginate/scroll → `web.getNetworkData` → `web.stopNetworkListen` |
 | **T3 · Structured DOM / Page JS** | Batch-extract structured lists/tables in one shot | Standard web lists, dashboards, SPA pages with dynamic DOM | `action.getSimilarElements` or `web.evalJs` (return JSON array in one call) |
 | **T4 · Visual & Multimodal** | Screenshot + structured LLM extraction or local OCR | Canvas charts/tables, custom webfont obfuscation, image prices, messy unstructured text | `web.screenshot` → `ai.chat` (`responseFormat: "json"`, `imageSource`) or `desktop_ocr_snapshot` |
 
@@ -59,6 +59,6 @@ Jiexing is a full-stack local orchestrator—combine layers freely to find the s
 
 ## 4. Fast Iteration Without Polluting Flow List or Run History
 
-- **Explore freely**: Use `page_snapshot`, `eval_browser_js`, `browser_screenshot`, and `list_browser_tabs`—zero flow or run records created.
-- **Test multi-step drafts in memory**: Always use `run_ephemeral_flow(flow, wait: true)` while iterating on selectors, pagination, or extraction logic—nothing is saved to the user's Flow List or Run History.
+- **Explore & interact freely**: Use `page_snapshot`, `browser_open`, `browser_click`, `browser_type`, `browser_scroll`, `eval_browser_js`, `browser_screenshot`, `list_browser_tabs`, `start_network_listen / get_network_listen_data / stop_network_listen`, `desktop_screenshot`, `desktop_mouse`, `desktop_keyboard`, or universal `exec_action(type, config)`—zero flow or run records created.
+- **Test multi-step drafts in memory**: Always use `run_ephemeral_flow(flow, wait: true)` while iterating on selectors, pagination, or extraction logic, and `save_flow(..., dryRun: true)` to validate schemas—nothing is saved to the user's Flow List or Run History.
 - **Deliver once, cleanly**: Only call `save_flow` after the workflow is verified and ready to hand over to the user.
