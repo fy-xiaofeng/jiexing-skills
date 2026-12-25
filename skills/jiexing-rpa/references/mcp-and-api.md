@@ -34,7 +34,8 @@ Auth Header: `Authorization: Bearer <token>` (read single-line token from `%LOCA
 ### 3. Execution & Diagnostics
 | Tool | Key Parameters | Return Shape & Key Notes |
 | :--- | :--- | :--- |
-| `run_ephemeral_flow` | **`flow`**, `inputs?`, `wait?` (true), `timeoutSec?` (60) | **Preferred for all exploration & multi-step testing.** Runs draft `flow` JSON in memory and returns step outputs—**never saved to Flow List and never recorded in Run History.** |
+| `exec_action` | **`type`**, `config?` (`{}`), `inputs?`, `timeoutSec?` (30) | **Interactive single-action execution** (no flow JSON wrapper, never saved to Flow List, never recorded in Run History). Call any node (`action.open`, `action.click`, `action.type`, `action.scroll`, `action.getSimilarElements`, `http.request`, `plugin.database.sql`, `ai.chat`, etc.) directly during exploration! |
+| `run_ephemeral_flow` | **`flow`**, `inputs?`, `wait?` (true), `timeoutSec?` (60) | **Preferred for multi-step exploration & testing.** Runs draft `flow` JSON in memory and returns step outputs—**never saved to Flow List and never recorded in Run History.** |
 | `run_node` | **`flowId`**, **`nodeId`**, `inputs?`, `wait?` (true), `timeoutSec?` (30), `recordRun?` (**false**) | Single-node trial run on an already-saved flow. **Never recorded in user Run History by default.** |
 | `run_flow` | **`flowId`**, `inputs?`, `wait?` (false), `timeoutSec?` (30), `recordRun?` | **Always pass `wait: true`** instead of polling. **For testing/debugging, pass `recordRun: false`** (flows named `test_*`/`probe_*`/`mcp_test*` auto-default to `false`) so Run History stays clean. |
 | `stop_run` | **`runId`** | Cancels an active run immediately (idempotent). |
