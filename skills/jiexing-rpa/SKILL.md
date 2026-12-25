@@ -25,11 +25,16 @@ Use this skill to drive **界行 (Jiexing RPA)** reliably through its local MCP 
    - `auto` (default): Software-first (UIA / DOM / CDP / `PostMessage`), automatic fallback to hardware only when needed.
    - `software`: Strict non-intrusive mode (never moves the user's physical mouse cursor).
    - `hardware`: Real OS cursor/keyboard input (for custom-drawn/Canvas/anti-automation UIs).
-5. **Visual OCR fallback**: When a Windows app lacks UIA elements, call `desktop_ocr_snapshot` (PP-OCRv5) to locate text bounds on screen or inside occluded windows.
-6. **Verify end-to-end with synchronous wait**:
+5. **Visual OCR & Browser Power Nodes**:
+   - When a Windows app lacks UIA elements, call `desktop_ocr_snapshot` (PP-OCRv5) to locate text bounds on screen or inside occluded windows.
+   - For complex SPA / DOM pages, probe live with `eval_browser_js` / `browser_screenshot` / `list_browser_tabs` (zero run history) and use workflow nodes `web.evalJs`, `web.screenshot`, `web.switchTab`, `web.getCookies`, `web.waitDownload`.
+   - For unstructured text or screenshot extraction, call `list_connections` to find an `ai.openai` connection and use `ai.chat` (`responseFormat: "json"` + optional multimodal `imageSource`).
+   - For multi-account / multi-store browser automation, call `list_browser_profiles`, loop over built-in `variables.browserProfiles` with `control.forEach`, and use `action.switchBrowser(profileId: "{{variables.item.id}}", autoLaunch: true, autoClose: true)`.
+6. **Verify end-to-end without polluting Run History**:
    - Save with `save_flow` (read existing flow first via `get_flow` when editing to preserve `revision`).
-   - Run with `run_flow(..., wait: true, timeoutSec: 60)` instead of polling in a loop.
-   - Inspect results cleanly via `/api/v1/runs/{runId}/outputs`, `/api/v1/runs/{runId}/variables`, or `/api/v1/runs/{runId}/steps/{nodeId}` (or `get_run_log`).
+   - For debugging / testing, use `run_node` (never recorded in Run History by default) or `run_flow(..., wait: true, recordRun: false)`. Delete temporary probe flows via `delete_flow` after testing.
+   - For production execution, run with `run_flow(..., wait: true, timeoutSec: 60)` instead of polling in a loop.
+   - Use MCP `prompts/list` & `prompts/get` (`multi-browser-loop`, `web-js-ai-extract`, `desktop-ocr-automation`) for golden workflow templates.
    - If a run stalls, stop it immediately with `stop_run(runId)`.
 
 ## 3. Picture-in-Picture (画中画) Execution
