@@ -8,9 +8,10 @@ Auth Header: `Authorization: Bearer <token>` (read single-line token from `%LOCA
 ### 1. Live Inspection & Probing (Zero Run History)
 | Tool | Key Parameters | Return Shape & Key Notes |
 | :--- | :--- | :--- |
-| `page_snapshot` | `url?`, `tabId?`, `maxElements?` (120), `includeElements?` (true), `outputPath?`, `maxTextChars?` (16000) | Reads active tab DOM & CSS selectors. Pass `includeElements: false` for lean text; pass `outputPath` to avoid truncation on huge pages. |
+| `page_snapshot` | `url?`, `tabId?`, `maxElements?` (120), `includeElements?` (true), `outputPath?`, `maxTextChars?` (16000) | Reads active tab DOM (including `cursor: pointer` elements) with verified unique `css` selectors & `ref` (`e1`, `e2`). |
+| `browser_find_elements` | **`query`**, `role?`, `inViewportOnly?` (false), `limit?` (12) | **Fast targeted DOM search** by text / placeholder / aria-label / data-testid / CSS across frames & open Shadow DOM. Returns top ranked matches with verified unique `css` (`matchCount: 1`), `bounds`, and `parentHint`. Much cheaper & sharper than full `page_snapshot`. |
 | `eval_browser_js` | **`code`**, `world?` (`"MAIN"` \| `"ISOLATED"`), `timeoutMs?` (15000) | Runs JS function body (`return ...;`, supports `async/await`) in active tab. Best for SPA state & DOM probes. **Zero run history.** |
-| `browser_screenshot` | `savePath?` | Captures active tab PNG. Pass `savePath` to write disk file (keeps tool output small); omit to get Base64 `dataUrl`. **Zero run history.** |
+| `browser_screenshot` | `annotate?` (false), `maxMarks?` (80), `savePath?` | Captures active tab PNG. Pass **`annotate: true`** for **Set-of-Mark (SoM)** numbered badges (`[1]`, `[2]`, ...) + `marks` array mapping each number to its unique `css` selector—ideal for icon-only buttons! **Zero run history.** |
 | `list_browser_tabs` | *(none)* | Returns all open tabs `{ id, windowId, active, title, url }`. Use before `web.switchTab`. |
 | `list_browser_profiles` | *(none)* | Returns configured multi-account browser spaces `{ id, name, browserType, userDataDir, isRunning, isConnected }`. |
 | `launch_browser_profile` | **`profileId`** | Launches that isolated browser profile (auto-registers Native Messaging; Edge auto-loads extension). |
