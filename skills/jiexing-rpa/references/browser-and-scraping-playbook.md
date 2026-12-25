@@ -57,8 +57,8 @@ Jiexing is a full-stack local orchestrator—combine layers freely to find the s
 
 ---
 
-## 4. Fast Iteration Without Polluting Run History
+## 4. Fast Iteration Without Polluting Flow List or Run History
 
-- **Explore freely**: Use `page_snapshot`, `eval_browser_js`, `browser_screenshot`, and `list_browser_tabs`—zero run records created.
-- **Debug cleanly**: Use `run_node` (defaults to `recordRun: false`) or `run_flow(..., wait: true, recordRun: false)` during testing.
-- **Leave the workspace tidy**: Delete temporary probe flows with `delete_flow` once verified, and deliver a clean, self-contained production flow.
+- **Explore freely**: Use `page_snapshot`, `eval_browser_js`, `browser_screenshot`, and `list_browser_tabs`—zero flow or run records created.
+- **Test multi-step drafts in memory**: Always use `run_ephemeral_flow(flow, wait: true)` while iterating on selectors, pagination, or extraction logic—nothing is saved to the user's Flow List or Run History.
+- **Deliver once, cleanly**: Only call `save_flow` after the workflow is verified and ready to hand over to the user.

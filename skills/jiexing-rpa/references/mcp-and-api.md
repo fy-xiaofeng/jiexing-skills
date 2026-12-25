@@ -24,14 +24,15 @@ Auth Header: `Authorization: Bearer <token>` (read single-line token from `%LOCA
 | `list_connections` | *(none)* | Lists saved connections (`id`, `name`, `type`, `config`, `hasSecrets`). Look for `ai.openai`, `database.*`, `feishu.app`, `dingtalk.webhook`, `http.webhook`. |
 | `list_flows` | *(none)* | Lists saved workspace flows (`flowId`, `name`, `revision`, `nodeCount`). |
 | `get_flow` | **`flowId`**, `summaryOnly?`, `nodeIds?` | **Always call before editing** to get current `revision`. Use `summaryOnly: true` for large flows. |
-| `save_flow` | **`flow`**, `expectedRevision?`, `allowPartialEntry?` (false) | New flow: omit `revision`/`createdAt`/`updatedAt` and omit `expectedRevision` (or pass `0`). Update: pass current `expectedRevision`. Subflows called via `flow.call`: pass `allowPartialEntry: true`. |
+| `save_flow` | **`flow`**, `expectedRevision?`, `allowPartialEntry?` (false), `confirmTempFlow?` (false) | New flow: omit `revision`/`createdAt`/`updatedAt` and omit `expectedRevision` (or pass `0`). Update: pass current `expectedRevision`. Blocks temp probe names (`test_*`/`probe_*`/`tmp_*`) unless `confirmTempFlow: true` — use `run_ephemeral_flow` for testing instead! |
 | `delete_flow` | **`flowId`**, `expectedRevision?` | Deletes flow. **Always clean up temporary probe/test flows.** |
 | `list_flow_versions` | **`flowId`**, `limit?` (20) | Returns historical revisions of a flow. |
 
 ### 3. Execution & Diagnostics
 | Tool | Key Parameters | Return Shape & Key Notes |
 | :--- | :--- | :--- |
-| `run_node` | **`flowId`**, **`nodeId`**, `inputs?`, `wait?` (true), `timeoutSec?` (30), `recordRun?` (**false**) | Single-node trial run. **Never recorded in user Run History by default**; ideal for debugging SQL/Python/JS/selectors. |
+| `run_ephemeral_flow` | **`flow`**, `inputs?`, `wait?` (true), `timeoutSec?` (60) | **Preferred for all exploration & multi-step testing.** Runs draft `flow` JSON in memory and returns step outputs—**never saved to Flow List and never recorded in Run History.** |
+| `run_node` | **`flowId`**, **`nodeId`**, `inputs?`, `wait?` (true), `timeoutSec?` (30), `recordRun?` (**false**) | Single-node trial run on an already-saved flow. **Never recorded in user Run History by default.** |
 | `run_flow` | **`flowId`**, `inputs?`, `wait?` (false), `timeoutSec?` (30), `recordRun?` | **Always pass `wait: true`** instead of polling. **For testing/debugging, pass `recordRun: false`** (flows named `test_*`/`probe_*`/`mcp_test*` auto-default to `false`) so Run History stays clean. |
 | `stop_run` | **`runId`** | Cancels an active run immediately (idempotent). |
 | `list_runs` | `flowId?`, `status?`, `limit?` (20) | Recent formal runs (automatically excludes `mcp_test` runs). |

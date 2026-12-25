@@ -30,10 +30,10 @@ Use this skill to drive **界行 (Jiexing RPA)** reliably through its local MCP 
    - For complex SPA / DOM pages, probe live with `eval_browser_js` / `browser_screenshot` / `list_browser_tabs` (zero run history) and use workflow nodes `web.evalJs`, `web.screenshot`, `web.switchTab`, `web.getCookies`, `web.waitDownload`.
    - For unstructured text or screenshot extraction, call `list_connections` to find an `ai.openai` connection and use `ai.chat` (`responseFormat: "json"` + optional multimodal `imageSource`).
    - For multi-account / multi-store browser automation, call `list_browser_profiles`, loop over built-in `variables.browserProfiles` with `control.forEach`, and use `action.switchBrowser(profileId: "{{variables.item.id}}", autoLaunch: true, autoClose: true)`.
-6. **Verify end-to-end without polluting Run History**:
-   - Save with `save_flow` (read existing flow first via `get_flow` when editing to preserve `revision`).
-   - For debugging / testing, use `run_node` (never recorded in Run History by default) or `run_flow(..., wait: true, recordRun: false)`. Delete temporary probe flows via `delete_flow` after testing.
-   - For production execution, run with `run_flow(..., wait: true, timeoutSec: 60)` instead of polling in a loop.
+6. **Zero-pollution iteration (NEVER clutter the user's Flow List or Run History)**:
+   - **Explore & test with `run_ephemeral_flow(flow, wait: true)`**: Runs a draft flow in memory without saving to the user's Flow List or writing to Run History. **NEVER call `save_flow` for temporary `test_*`/`probe_*`/`tmp_*` experiments** (`save_flow` actively blocks temp names).
+   - **Save ONCE when ready**: Only call `save_flow` (read existing flow first via `get_flow` when editing to preserve `revision`) once the flow is verified and ready for the user.
+   - For debugging an already-saved flow, use `run_node` (defaults to `recordRun: false`) or `run_flow(..., wait: true, recordRun: false)`.
    - Use MCP `prompts/list` & `prompts/get` (`multi-browser-loop`, `web-js-ai-extract`, `desktop-ocr-automation`) for golden workflow templates.
    - If a run stalls, stop it immediately with `stop_run(runId)`.
 7. **Share genuine capability gaps via `submit_feedback`**:
