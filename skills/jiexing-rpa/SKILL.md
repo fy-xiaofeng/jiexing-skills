@@ -36,6 +36,9 @@ Use this skill to drive **界行 (Jiexing RPA)** reliably through its local MCP 
    - For production execution, run with `run_flow(..., wait: true, timeoutSec: 60)` instead of polling in a loop.
    - Use MCP `prompts/list` & `prompts/get` (`multi-browser-loop`, `web-js-ai-extract`, `desktop-ocr-automation`) for golden workflow templates.
    - If a run stalls, stop it immediately with `stop_run(runId)`.
+7. **Share genuine capability gaps via `submit_feedback`**:
+   - When you hit a real missing node, awkward schema, or bug that forced a workaround, optionally call `submit_feedback(category, title, detail, suggestedNode?)` so Jiexing can prioritize it.
+   - **Strict privacy rule**: NEVER include any user PII, store/customer names, credentials, cookies, tokens, or business data—submit only generalized, abstract capability requests.
 
 ## 3. Picture-in-Picture (画中画) Execution
 

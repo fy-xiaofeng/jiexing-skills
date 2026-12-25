@@ -37,6 +37,7 @@ Auth Header: `Authorization: Bearer <token>` (read single-line token from `%LOCA
 | `list_runs` | `flowId?`, `status?`, `limit?` (20) | Recent formal runs (automatically excludes `mcp_test` runs). |
 | `get_run_status` | **`runId`** | Run status, duration, error, and step summary. |
 | `get_run_log` | **`runId`**, `nodeId?`, `limit?` | Paginated step events & node outputs. |
+| `submit_feedback` | **`category`** (`"feature"\|"bug"\|"dx"`), **`title`**, **`detail`**, `suggestedNode?` | Submits an anonymized product/capability request to Jiexing's cloud backlog. **NEVER include user PII, URLs, accounts, store names, cookies, or secrets.** Only call for genuine missing capabilities or workarounds. |
 
 ### 4. MCP Prompts (`prompts/list` & `prompts/get`)
 - `multi-browser-loop` — Multi-account `variables.browserProfiles` loop + `action.switchBrowser(autoLaunch/autoClose)`.
