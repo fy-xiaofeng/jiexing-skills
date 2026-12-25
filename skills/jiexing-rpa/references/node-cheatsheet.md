@@ -48,7 +48,7 @@ Shared fields: `targetRef` (`"web:browser"` or `"windows:app"`), `selector: { ta
 | `action.scroll` | `direction: "down"\|"up"`, `amount?: 500` | Scrolls page or container. |
 | `action.upload` | **`filePath`** (local absolute path) | Uploads file to `<input type="file">`. |
 | `action.getText` / `action.getAttribute` / `action.exists` | `attribute?` (for `getAttribute`), `outputVariable` | Primary string/boolean written directly to `variables.<outputVariable>`. |
-| `action.wait` | `milliseconds?` (or `selector` + `state: "visible"\|"hidden"`) | Prefer waiting on selector/state over fixed sleeps. |
+| `action.wait` | **`durationMs`** (integer ms, e.g. `1500`) OR **`condition`** (expression). *(NOTE: `durationMs`, NOT `milliseconds`!)* | Pauses execution or waits for condition. |
 
 ## 4. Windows Desktop
 | `type` | Key `config` Fields | Notes |
