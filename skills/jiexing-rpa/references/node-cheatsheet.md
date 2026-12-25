@@ -26,6 +26,9 @@ Use this cheatsheet to author valid `FlowDocument` nodes on the **first try** wi
 | `web.switchTab` | **`matchBy`**: `"title"\|"url"\|"index"\|"tabId"`, **`keyword`**, `outputVariable?` (`"activeTab"`) | `{ ok, tabId, title, url }`. `index` is 1-based. |
 | `web.getCookies` | `url?` (defaults to active tab), `includeValues?: true`, `outputVariable` (`"cookies"`) | `{ ok, count, cookies, cookieHeader }`. Only use for authorized/owned domains. |
 | `web.waitDownload` | `filenamePattern?`, `timeoutMs?` (60000), `outputVariable` (`"downloadedFile"`) | `{ ok, path, filename, url, state }`. Automatically attaches to in-progress downloads started just before this node. |
+| `web.startNetworkListen` | `urlPattern?: "*"`, `method?: "*"`, `resourceType?: "XHR,Fetch"`, `responsePattern?: "*"`, `captureBody?: true`, `maxRecords?: 500`, `outputVariable` (`"netListener"`) | **Non-blocking** background network capture (ext v0.2.3+). Immediately returns `{ ok, listenerId, tabId, active }`. Subsequent pagination/scroll/click nodes run freely while responses accumulate; auto-cleaned on run end/error. |
+| `web.getNetworkData` | `listenerId?` (defaults to latest active), `clearAfterRead?: false`, `parseJson?: true`, `limit?`, `outputVariable` (`"netData"`) | Reads captured responses without stopping the listener: `{ ok, listenerId, active, count, items }`. Set `clearAfterRead: true` inside pagination loops to consume each page incrementally. JSON responses are parsed into `item.responseJson`. |
+| `web.stopNetworkListen` | `listenerId?` (defaults to latest active), `parseJson?: true`, `outputVariable` (`"netResult"`) | Stops listener, detaches debugger, and returns `{ ok, listenerId, stopped, count, items }`. |
 | `web.pageSnapshot` | `url?`, `maxElements?` (120), `includeElements?` (true), `outputPath?`, `outputVariable?` | If `url` is provided, also satisfies web entry rule. |
 | `action.getSimilarElements` | `targetRef: "web:browser"`, **`selector`**, `fields: [{ name, source: "text"\|"href"\|"src"\|"attribute", attribute? }]`, `outputVariable` (`"items"`) | Writes **record array directly** to `variables.<outputVariable>`. Best for structured lists/tables. |
 | `action.httpRequest` | `targetRef: "web:browser"`, `urlPattern: "*"`, `method: "*"`, `resourceType: "*"`, `waitMs: 15000`, `outputVariable` (`"response"`) | Passively listens for matching XHR/Fetch response in current tab. |
@@ -61,14 +64,14 @@ Shared fields: `targetRef` (`"web:browser"` or `"windows:app"`), `selector: { ta
 | :--- | :--- | :--- |
 | `ai.chat` | **`connectionId`** (`ai.openai` from `list_connections`), **`userPrompt`**, `systemPrompt?`, `responseFormat?: "text"\|"json"`, `imageSource?` (local path / URL / `data:image/...`, newline-separated up to 8), `model?`, `temperature?: 0.2`, `maxTokens?`, `timeoutMs?: 60000`, `outputVariable` (`"aiResult"`) | `{ ok, text, data, model, imageCount, usage }`. In `json` mode, `data` is already parsed into an object/array (`{{variables.aiResult.data.field}}`). |
 | `message.send` | **`connectionRef`** *(NOTE: `connectionRef`, not `connectionId`!)*, **`content`**, `title?`, `target?` (required for `feishu.app`), `receiveIdType?`, `outputVariable?` | Sends via Feishu app, DingTalk bot, or Webhook connection. |
-| `http.request` | **`method`** (`"GET"\|"POST"...`), **`url`**, `headers?`, `body?`, `contentType?`, `timeoutMs?: 30000`, `outputVariable` (`"apiResult"`) | `{ statusCode, ok, text, json }`. Only call public/authorized/owned APIs. |
+| `http.request` | **`method`** (`"GET"\|"POST"...`), **`url`**, `headers?`, `body?`, `contentType?`, `timeoutMs?: 30000`, `outputVariable` (`"apiResult"`) | `{ statusCode, ok, headers, value, text, json }` (`value` = `json ?? text`). Pass `variables.apiResult.json` (or `.value`) to `control.forEach`, not `variables.apiResult`. Only call public/authorized/owned APIs. |
 
 ## 6. Control Flow & Subflows
 | `type` | Key `config` Fields | Gotcha |
 | :--- | :--- | :--- |
 | `trigger.manual` | `{}` | Default workflow entry node (`triggerNodeId`). |
 | `control.if` | **`condition`** (or `left`/`operator`/`right`), **`thenNodeIds: [...]`**, `elseNodeIds: [...]` | Child node IDs must exist in `nodes[]`. |
-| `control.forEach` | **`items`** (e.g. `"variables.items"` or `"variables.browserProfiles"`), `itemName: "item"`, `indexName?: "index"`, **`bodyNodeIds: [...]`** | Access current item as `{{variables.item}}` or `{{variables.item.field}}`. |
+| `control.forEach` | **`collection`** (array variable path, e.g. `"variables.items"` or `"variables.browserProfiles"`), `itemName: "item"`, `indexName?: "index"`, **`bodyNodeIds: [...]`** | Must point to an array (not an object). Access current item as `{{variables.item}}` or `{{variables.item.field}}`. |
 | `control.loop` | **`times`** (integer), `indexName?: "index"`, **`bodyNodeIds: [...]`** | Fixed-count loop. |
 | `control.while` | **`condition`**, `maxIterations?: 100`, **`bodyNodeIds: [...]`** | Always keep a safe `maxIterations`. |
 | `control.try` | **`bodyNodeIds: [...]`**, `catchNodeIds: [...]`, `finallyNodeIds: [...]` | Inside `catchNodeIds`, `variables.error.code` and `variables.error.message` are available. |

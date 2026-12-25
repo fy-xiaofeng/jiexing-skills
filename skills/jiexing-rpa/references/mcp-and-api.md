@@ -14,6 +14,9 @@ Auth Header: `Authorization: Bearer <token>` (read single-line token from `%LOCA
 | `list_browser_tabs` | *(none)* | Returns all open tabs `{ id, windowId, active, title, url }`. Use before `web.switchTab`. |
 | `list_browser_profiles` | *(none)* | Returns configured multi-account browser spaces `{ id, name, browserType, userDataDir, isRunning, isConnected }`. |
 | `launch_browser_profile` | **`profileId`** | Launches that isolated browser profile (auto-registers Native Messaging; Edge auto-loads extension). |
+| `start_network_listen` | `urlPattern?`, `method?`, `resourceType?` (`"XHR,Fetch"`), `responsePattern?`, `captureBody?` (true), `maxRecords?` (500) | Non-blocking background network capture (ext v0.2.3+). Returns `listenerId` immediately so you can paginate/scroll while collecting responses. |
+| `get_network_listen_data` | `listenerId?`, `clearAfterRead?` (false), `parseJson?` (true), `limit?` | Reads captured requests/responses (with auto-parsed `responseJson`) without stopping the listener. |
+| `stop_network_listen` | `listenerId?`, `parseJson?` (true), `all?` (false) | Stops the listener, releases the debugger, and returns all remaining captured records. |
 | `desktop_ocr_snapshot` | `processName?` (no `.exe`), `windowTitle?`, `maxBlocks?` (120) | Local offline PP-OCRv5 on target/foreground Windows window → text blocks with screen & relative bounds. |
 
 ### 2. Schema, Connections & Flow Lifecycle
@@ -24,7 +27,7 @@ Auth Header: `Authorization: Bearer <token>` (read single-line token from `%LOCA
 | `list_connections` | *(none)* | Lists saved connections (`id`, `name`, `type`, `config`, `hasSecrets`). Look for `ai.openai`, `database.*`, `feishu.app`, `dingtalk.webhook`, `http.webhook`. |
 | `list_flows` | *(none)* | Lists saved workspace flows (`flowId`, `name`, `revision`, `nodeCount`). |
 | `get_flow` | **`flowId`**, `summaryOnly?`, `nodeIds?` | **Always call before editing** to get current `revision`. Use `summaryOnly: true` for large flows. |
-| `save_flow` | **`flow`**, `expectedRevision?`, `allowPartialEntry?` (false), `confirmTempFlow?` (false) | New flow: omit `revision`/`createdAt`/`updatedAt` and omit `expectedRevision` (or pass `0`). Update: pass current `expectedRevision`. Blocks temp probe names (`test_*`/`probe_*`/`tmp_*`) unless `confirmTempFlow: true` — use `run_ephemeral_flow` for testing instead! |
+| `save_flow` | **`flow`**, `expectedRevision?`, `allowPartialEntry?` (false), `confirmTempFlow?` (false), `dryRun?` (false) | New flow: omit `revision`/`createdAt`/`updatedAt` and omit `expectedRevision` (or pass `0`). Update: pass current `expectedRevision`. Pass `dryRun: true` to validate schema without saving. Blocks temp probe names (`test_*`/`probe_*`/`tmp_*`) unless `confirmTempFlow: true` — use `run_ephemeral_flow` for testing instead! |
 | `delete_flow` | **`flowId`**, `expectedRevision?` | Deletes flow. **Always clean up temporary probe/test flows.** |
 | `list_flow_versions` | **`flowId`**, `limit?` (20) | Returns historical revisions of a flow. |
 
