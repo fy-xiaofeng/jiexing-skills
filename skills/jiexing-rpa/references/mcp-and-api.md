@@ -9,7 +9,8 @@ Auth Header: `Authorization: Bearer <token>` (read single-line token from `%LOCA
 | Tool | Key Parameters | Return Shape & Key Notes |
 | :--- | :--- | :--- |
 | `page_snapshot` | `url?`, `tabId?`, `maxElements?` (120), `includeElements?` (true), `outputPath?`, `maxTextChars?` (16000) | Reads active tab DOM (including `cursor: pointer` elements) with verified unique `css` selectors & `ref` (`e1`, `e2`). |
-| `browser_find_elements` | **`query`**, `role?`, `inViewportOnly?` (false), `limit?` (12) | **Fast targeted DOM search** by text / placeholder / aria-label / data-testid / CSS across frames & open Shadow DOM. Returns top ranked matches with verified unique `css` (`matchCount: 1`), `bounds`, and `parentHint`. Much cheaper & sharper than full `page_snapshot`. |
+| `browser_ax_tree` | `interactiveOnly?` (false), `query?`, `maxNodes?` (250) | **CDP Accessibility Tree (`Accessibility.getFullAXTree`)**: returns a super-lean semantic outline (`outline`) & `nodes[]` (5–10× smaller than raw DOM, skips div noise, pierces Shadow DOM). |
+| `browser_find_elements` | `query?`, `role?`, `anchor?`, `relation?` (`"rightOf"\|"below"\|"leftOf"\|"above"\|"near"\|"sameRow"`), `inViewportOnly?` (false), `limit?` (12) | **Fast targeted & anchor-based DOM search** across frames & open Shadow DOM. Use `anchor` + `relation` for unlabeled form inputs (`rightOf`/`below`) or duplicate table row buttons (`sameRow`). Returns verified unique `css` (`matchCount: 1`). |
 | `eval_browser_js` | **`code`**, `world?` (`"MAIN"` \| `"ISOLATED"`), `timeoutMs?` (15000) | Runs JS function body (`return ...;`, supports `async/await`) in active tab. Best for SPA state & DOM probes. **Zero run history.** |
 | `browser_screenshot` | `annotate?` (false), `maxMarks?` (80), `savePath?` | Captures active tab PNG. Pass **`annotate: true`** for **Set-of-Mark (SoM)** numbered badges (`[1]`, `[2]`, ...) + `marks` array mapping each number to its unique `css` selector—ideal for icon-only buttons! **Zero run history.** |
 | `list_browser_tabs` | *(none)* | Returns all open tabs `{ id, windowId, active, title, url }`. Use before `web.switchTab`. |
@@ -26,8 +27,8 @@ Auth Header: `Authorization: Bearer <token>` (read single-line token from `%LOCA
 | `desktop_keyboard` | `text?`, `hotkey?` (e.g. `"Ctrl+C"`, `"Alt+Tab"`, `"Enter"`), `pressEnter?` | Direct Unicode text typing and global hotkeys on Windows desktop. |
 | `clipboard_read` / `clipboard_write` | `text` (for write) | Instant Windows system clipboard read/write (great with `desktop_keyboard(hotkey="Ctrl+V")` for bulk text). |
 | `browser_open` | **`url`**, `newTab?` (true), `timeoutMs?` (30000) | Flat-param fast browser navigation + wait for load. |
-| `browser_click` | `selector?` (CSS), `text?` (visible text), `timeoutMs?` (10000) | Flat-param fast click on current tab (no nested selector JSON). |
-| `browser_type` | **`selector`** (CSS), **`text`**, `clearFirst?` (true), `pressEnter?` (false) | Flat-param fast input typing in current tab. |
+| `browser_click` | `selector?` (CSS), `text?` (visible text), `anchor?`, `relation?`, `timeoutMs?` (10000) | Flat-param fast click on current tab (supports anchor-based click like `anchor="SKU-001", relation="sameRow", text="编辑"`). |
+| `browser_type` | `selector?` (CSS), `anchor?`, `relation?` (`"rightOf"`), **`text`**, `clearFirst?` (true), `pressEnter?` (false) | Flat-param fast input typing in current tab (supports anchor-based typing like `anchor="运单号", relation="rightOf"`). |
 | `browser_scroll` | `direction?` (`"down"\|"up"`), `amount?` (700), `selector?` | Fast scroll on current page or inner scroll container. |
 
 ### 2. Schema, Connections & Flow Lifecycle
