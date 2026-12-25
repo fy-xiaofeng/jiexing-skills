@@ -19,7 +19,7 @@ Use this skill to drive **界行 (Jiexing RPA)** reliably through its local MCP 
 ## 2. Workflow Authoring Rules (Must Follow)
 
 1. **Always start from a reproducible entry**: Never assume a target browser tab or desktop app is already open. Begin workflows with `desktop.app.launch` (for apps/browsers) and/or `action.open` (for URLs) so the flow succeeds on any clean machine.
-2. **Inspect node schemas & follow `FlowDocument` node contract**: Call `list_node_types` and `describe_node(type)` before authoring unfamiliar nodes. Each node uses `id`, `type`, `name`, `enabled`, `position` (0-based integer order), `onError` (`"stop"` etc.), and `config`; workflows have **no `edges` array** (execution order is determined by `position`).
+2. **Use exact node schemas — don't guess or over-probe**: Read [references/node-cheatsheet.md](references/node-cheatsheet.md) first for exact `type`, `config` keys, output shapes, and gotchas (`connectionId` vs `connectionRef`, `outputVariable` vs `output`); only call `describe_node(type)` for unfamiliar community plugins. Each node uses `id`, `type`, `name`, `enabled`, `position` (0-based integer order), `onError` (`"stop"` \| `"continue"` \| `"retry_once"`), and `config`; workflows have **no `edges` array** (execution order is determined by `position`, and control-block children live in `*NodeIds`).
 3. **Never hardcode transient browser/tab IDs**: Use `web:browser` for Web targets and `windows:app` (with `desktop.app.launch` `processRef`) for Windows targets.
 4. **Choose the right interaction layer (`config.interactionMode`)**:
    - `auto` (default): Software-first (UIA / DOM / CDP / `PostMessage`), automatic fallback to hardware only when needed.
@@ -53,6 +53,7 @@ When a user asks to add a new capability (SaaS API, encryption, TOTP, data trans
 
 ## Detailed References
 
-- For browser automation strategy ladder, data extraction heuristics, and API/scraping compliance guardrails: read [references/browser-and-scraping-playbook.md](references/browser-and-scraping-playbook.md).
-- For complete MCP tool list and REST API endpoints: read [references/mcp-and-api.md](references/mcp-and-api.md).
-- For `plugin.json` schema, `run.py` stdin/stdout template, and `registry.json` submission format: read [references/plugin-authoring.md](references/plugin-authoring.md).
+- **Zero-guessing node cheatsheet** (every built-in node's exact `type`, `config` keys, outputs, and gotchas): read [references/node-cheatsheet.md](references/node-cheatsheet.md).
+- **MCP tools & Local REST API** (all 21 MCP tools, parameters, prompts, and REST endpoints): read [references/mcp-and-api.md](references/mcp-and-api.md).
+- **Browser automation & data extraction playbook** (compliance guardrails, 4-tier ladder, and composition heuristics): read [references/browser-and-scraping-playbook.md](references/browser-and-scraping-playbook.md).
+- **Plugin authoring** (`plugin.json` schema, `run.py` stdin/stdout template, and `registry.json` submission format): read [references/plugin-authoring.md](references/plugin-authoring.md).
