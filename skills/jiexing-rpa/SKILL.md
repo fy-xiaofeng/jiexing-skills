@@ -53,5 +53,6 @@ When a user asks to add a new capability (SaaS API, encryption, TOTP, data trans
 
 ## Detailed References
 
+- For browser automation strategy ladder, data extraction heuristics, and API/scraping compliance guardrails: read [references/browser-and-scraping-playbook.md](references/browser-and-scraping-playbook.md).
 - For complete MCP tool list and REST API endpoints: read [references/mcp-and-api.md](references/mcp-and-api.md).
 - For `plugin.json` schema, `run.py` stdin/stdout template, and `registry.json` submission format: read [references/plugin-authoring.md](references/plugin-authoring.md).
