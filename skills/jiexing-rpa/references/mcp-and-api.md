@@ -18,6 +18,16 @@ Auth Header: `Authorization: Bearer <token>` (read single-line token from `%LOCA
 | `get_network_listen_data` | `listenerId?`, `clearAfterRead?` (false), `parseJson?` (true), `limit?` | Reads captured requests/responses (with auto-parsed `responseJson`) without stopping the listener. |
 | `stop_network_listen` | `listenerId?`, `parseJson?` (true), `all?` (false) | Stops the listener, releases the debugger, and returns all remaining captured records. |
 | `desktop_ocr_snapshot` | `processName?` (no `.exe`), `windowTitle?`, `maxBlocks?` (120) | Local offline PP-OCRv5 on target/foreground Windows window → text blocks with screen & relative bounds. |
+| `desktop_screenshot` | `processName?`, `windowTitle?`, `savePath?`, `maxWidth?` (1440) | Fullscreen or target window PNG screenshot (auto-scaled, returns `dataUrl` or saves to `savePath`). **Zero run history.** |
+| `list_windows` | *(none)* | Lists all visible top-level Windows windows (`hwnd`, `pid`, `processName`, `title`, bounds, foreground/minimized). |
+| `focus_window` | `processName?`, `windowTitle?`, `hwnd?`, `state?` (`"normal"\|"maximize"\|"minimize"`) | Brings target desktop window to front or changes window state. |
+| `desktop_mouse` | **`action`** (`"click"\|"double_click"\|"right_click"\|"move"\|"drag"\|"scroll"`), **`x`**, **`y`**, `toX?`, `toY?`, `deltaY?` | DPI-aware physical-pixel desktop mouse control (pair with `desktop_screenshot` or `desktop_ocr_snapshot`). |
+| `desktop_keyboard` | `text?`, `hotkey?` (e.g. `"Ctrl+C"`, `"Alt+Tab"`, `"Enter"`), `pressEnter?` | Direct Unicode text typing and global hotkeys on Windows desktop. |
+| `clipboard_read` / `clipboard_write` | `text` (for write) | Instant Windows system clipboard read/write (great with `desktop_keyboard(hotkey="Ctrl+V")` for bulk text). |
+| `browser_open` | **`url`**, `newTab?` (true), `timeoutMs?` (30000) | Flat-param fast browser navigation + wait for load. |
+| `browser_click` | `selector?` (CSS), `text?` (visible text), `timeoutMs?` (10000) | Flat-param fast click on current tab (no nested selector JSON). |
+| `browser_type` | **`selector`** (CSS), **`text`**, `clearFirst?` (true), `pressEnter?` (false) | Flat-param fast input typing in current tab. |
+| `browser_scroll` | `direction?` (`"down"\|"up"`), `amount?` (700), `selector?` | Fast scroll on current page or inner scroll container. |
 
 ### 2. Schema, Connections & Flow Lifecycle
 | Tool | Key Parameters | Return Shape & Key Notes |
