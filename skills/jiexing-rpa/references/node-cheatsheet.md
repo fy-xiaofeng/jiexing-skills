@@ -41,12 +41,12 @@ Shared fields: `targetRef` (`"web:browser"` or `"windows:app"`), `selector: { ta
 | `type` | Extra `config` Fields | Notes |
 | :--- | :--- | :--- |
 | `action.click` / `action.doubleClick` / `action.rightClick` / `action.hover` | *(shared fields)* | Waits for visibility & stability before acting. |
-| `action.type` | **`text`**, `clearFirst?: false` | Types into input/textarea. |
-| `action.clear` / `action.check` | `checked?: true` (for `check`) | Clears input or sets checkbox state. |
+| `action.input` | **`text`** | Types into input/textarea *(NOTE: node type is `action.input`, NOT `action.type`; call `action.clear` first if needed)*. |
+| `action.clear` / `action.check` / `action.uncheck` | *(shared fields only — NO `checked` field)* | Clears input, checks (`action.check`), or unchecks (`action.uncheck`) checkbox/radio. |
 | `action.select` | **`value`** (or `label`) | Selects dropdown option. |
-| `action.pressKey` | **`key`** (e.g. `"Enter"`, `"Control+A"`) | Sends keyboard shortcut. |
+| `action.keyPress` | **`key`** (e.g. `"Enter"`, `"Control+A"`) | Sends keyboard shortcut *(NOTE: `action.keyPress`, NOT `action.pressKey`)*. |
 | `action.scroll` | `direction: "down"\|"up"`, `amount?: 500` | Scrolls page or container. |
-| `action.upload` | **`filePath`** (local absolute path) | Uploads file to `<input type="file">`. |
+| `action.upload` | **`path`** (local absolute path; semicolon/newline separated for multiple files) | Uploads file(s) via CDP to `<input type="file">` or Vue/React upload button *(NOTE: `config.path`, NOT `filePath`)*. |
 | `action.getText` / `action.getAttribute` / `action.exists` | `attribute?` (for `getAttribute`), `outputVariable` | Primary string/boolean written directly to `variables.<outputVariable>`. |
 | `action.wait` | **`durationMs`** (integer ms, e.g. `1500`) OR **`condition`** (expression). *(NOTE: `durationMs`, NOT `milliseconds`!)* | Pauses execution or waits for condition. |
 
