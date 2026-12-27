@@ -46,7 +46,7 @@ Shared fields: `targetRef` (`"web:browser"` or `"windows:app"`), `selector: { ta
 | `action.select` | **`value`** (or `label`) | Selects dropdown option. |
 | `action.keyPress` | **`key`** (e.g. `"Enter"`, `"Control+A"`) | Sends keyboard shortcut *(NOTE: `action.keyPress`, NOT `action.pressKey`)*. |
 | `action.scroll` | `direction: "down"\|"up"`, `amount?: 500` | Scrolls page or container. |
-| `action.upload` | **`path`** (local absolute path; semicolon/newline separated for multiple files) | Uploads file(s) via CDP to `<input type="file">` or Vue/React upload button *(NOTE: `config.path`, NOT `filePath`)*. |
+| `action.upload` | **`path`** (local absolute path; semicolon/newline separated for multiple files) | Uploads file(s) via CDP to `<input type="file">` or Vue/React upload button *(NOTE: `config.path`, NOT `filePath`)*. Error codes: `TARGET_DISABLED`, `ELEMENT_NOT_FOUND`, `FILE_NOT_FOUND`, `UPLOAD_CHOOSER_TIMEOUT`. Result `mode` (`direct_input` / `file_chooser_intercept`) is diagnostic only. |
 | `action.getText` / `action.getAttribute` / `action.exists` | `attribute?` (for `getAttribute`), `outputVariable` | Primary string/boolean written directly to `variables.<outputVariable>`. |
 | `action.wait` | **`durationMs`** (integer ms, e.g. `1500`) OR **`condition`** (expression). *(NOTE: `durationMs`, NOT `milliseconds`!)* | Pauses execution or waits for condition. |
 
