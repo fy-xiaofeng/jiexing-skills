@@ -57,6 +57,10 @@ When a user asks to add a new capability (SaaS API, encryption, TOTP, data trans
 
 ## Detailed References
 
+Pick the reference that fits your current task (use them as practical reference guides—adapt freely to the situation):
+
+- **Practical cookbook & flow skeletons** (mode selection, 4-step element locating ladder, IF→THEN recovery hints, and adaptable minimal Flow JSON skeletons): read [references/weak-model-cookbook.md](references/weak-model-cookbook.md).
+- **Frontend inspection & fast-resolution tricks** (`elementFromPoint` click-blocker diagnostics, Shadow DOM/iframe deep query, React/Vue state reading, native setter input, public/authorized JSON endpoint pacing, virtual-scroll & clipboard fast-paste): read [references/frontend-and-speed-tricks.md](references/frontend-and-speed-tricks.md).
 - **Zero-guessing node cheatsheet** (every built-in node's exact `type`, `config` keys, outputs, and gotchas): read [references/node-cheatsheet.md](references/node-cheatsheet.md).
 - **MCP tools & Local REST API** (all 36 MCP tools including Desktop Computer-Use, flat Browser quick tools, `exec_action`, non-blocking network capture, prompts, and REST endpoints): read [references/mcp-and-api.md](references/mcp-and-api.md).
 - **Browser automation & data extraction playbook** (compliance guardrails, 4-tier ladder, and composition heuristics): read [references/browser-and-scraping-playbook.md](references/browser-and-scraping-playbook.md).
